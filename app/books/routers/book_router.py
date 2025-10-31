@@ -20,12 +20,13 @@ async def list_books(session: AsyncSession = Depends(get_session)):
     return await BookService.get_books(session)
 
 @router.get("/search", response_model=List[BookShortDTO])
-async def get_all_books(session: AsyncSession = Depends(get_session),
-                        title: Optional[str] = None,
-                        author: Optional[str] = None,
-                        subject: Optional[str] = None):
-    return await BookService.get_all_books(session, title, author, subject)
+async def get_short_books(session: AsyncSession = Depends(get_session),
+                            title: Optional[str] = None,
+                            author: Optional[str] = None,
+                            subject: Optional[str] = None):
+    return await BookService.get_short_books(session, title, author, subject)
 
-@router.get("/search/{key}", response_model=BookDetailsDTO)
+
+@router.get("/search/details/{key}", response_model=BookDetailsDTO)
 async def get_detail_book(key: str, session: AsyncSession = Depends(get_session)):
     return await BookService.get_book_details(session, key)

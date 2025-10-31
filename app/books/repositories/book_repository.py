@@ -1,9 +1,9 @@
 from typing import List, Optional
 from sqlmodel import select
 
-from app.books.models.DTO.book_details import BookDetailsDTO
-from app.books.models.DTO.book_short import BookShortDTO
 from app.books.models.book import Book
+from app.books.models.book_author import BookAuthor
+from app.books.models.book_subject import BookSubject
 from app.database.db import AsyncSession
 
 class BookRepository:
@@ -21,13 +21,51 @@ class BookRepository:
         return result.scalars().all()
 
     @staticmethod
-    async def get_all_books(session: AsyncSession,
-                            title: Optional[str] = None,
-                            author: Optional[str] = None,
-                            subject: Optional[str] = None) -> List[BookShortDTO]:
-        result = await session.execute(select(Book))
+    async def get_books_by_title(session: AsyncSession, title: str):
+        from sqlalchemy import func
+        statement = select(Book).where(func.lower(Book.title).like(f"%{title.lower()}%"))
+        result = await session.execute(statement)
         return result.scalars().all()
 
     @staticmethod
-    async def get_detail_book(session: AsyncSession, key: str) -> BookDetailsDTO:
-        result = await session.execute(select(BookDetailsDTO))
+    async def get_books_keys_by_author_keys(session: AsyncSession, authors: List[str]):
+        pass # Реализовать
+
+    @staticmethod
+    async def get_books_by_subject(session: AsyncSession, subject: str):
+        from sqlalchemy import func
+
+        statement = (
+            select(Book)
+            .join(BookSubject, Book.key == BookSubject.book_key)
+            .where(func.lower(BookSubject.subject).like(f"%{subject.lower()}%"))
+        )
+
+        result = await session.execute(statement)
+        return result.scalars().all()
+
+    @staticmethod
+    async def get_subject_by_book(session: AsyncSession, key: str):
+        statement = (
+            select(BookSubject.subject)
+            .where(BookSubject.book_key == key)
+        )
+
+        result = await session.execute(statement)
+        return result.scalars().all()
+
+
+    @staticmethod
+    async def get_book_by_key(session: AsyncSession, key: str):
+        statement = select(Book).where(Book.key == key)
+        result = await session.execute(statement)
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def get_books_by_author_key(session: AsyncSession, key: str):
+        statement = (
+            select(BookAuthor.book_key)
+            .where(BookAuthor.author_key == key)
+        )
+        result = await session.execute(statement)
+        return result.scalars().all()
